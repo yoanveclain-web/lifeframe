@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060608" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lifeframe" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Lifeframe</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,900&family=DM+Sans:wght@300;400;500;600;700&family=Bebas+Neue&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { background: #060608; color: #fff; font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+    body { padding-bottom: 80px; min-height: 100vh; }
+
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* HEADER */
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 20px; padding-top: max(20px, env(safe-area-inset-top)); }
+    .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 4px; background: linear-gradient(135deg, #f0c060, #e8903a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo span { color: #e05070; -webkit-text-fill-color: #e05070; }
+    .header-sub { font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 1px; margin-top: 2px; }
+    .notif-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; }
+
+    /* PAGES */
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    /* HERO CARD */
+    .hero-card { margin: 0 16px; border-radius: 20px; min-height: 320px; position: relative; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: linear-gradient(135deg, #2a1500, #4a2800, #1a0a00); cursor: pointer; transition: transform 0.2s; }
+    .hero-card:active { transform: scale(0.98); }
+    .featured-badge { background: rgba(240,192,96,0.15); border: 1px solid rgba(240,192,96,0.3); padding: 4px 12px; border-radius: 100px; align-self: flex-start; margin-bottom: 10px; color: #f0c060; font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; color: #fff; margin-bottom: 4px; line-height: 1.1; }
+    .hero-subtitle { font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 8px; letter-spacing: 1px; }
+    .hero-desc { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; margin-bottom: 14px; }
+    .hero-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .emotion-row { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .emotion-tag { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 100px; color: rgba(255,255,255,0.7); font-size: 10px; }
+    .play-btn { width: 46px; height: 46px; border-radius: 50%; background: rgba(240,192,96,0.9); display: flex; align-items: center; justify-content: center; color: #000; font-size: 14px; flex-shrink: 0; }
+    .duration-badge { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.6); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .style-badge { position: absolute; top: 14px; left: 14px; padding: 4px 12px; border-radius: 100px; border: 1px solid; font-size: 10px; font-weight: 600; }
+
+    /* SECTION */
+    .section { padding: 28px 20px 16px; }
+    .section-tag { font-size: 10px; color: #f0c060; letter-spacing: 3px; margin-bottom: 6px; text-transform: uppercase; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 800; color: #fff; }
+    .section-title em { color: #f0c060; font-style: italic; }
+
+    /* FILM CARDS HORIZONTAL */
+    .films-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .films-scroll::-webkit-scrollbar { display: none; }
+    .film-card { min-width: 200px; height: 260px; border-radius: 16px; position: relative; overflow: hidden; scroll-snap-align: start; cursor: pointer; transition: transform 0.2s; display: flex; flex-direction: column; justify-content: flex-end; }
+    .film-card:active { transform: scale(0.97); }
+    .film-card-bottom { padding: 14px; background: linear-gradient(to top, rgba(0,0,0,0.85), transparent); }
+    .film-card-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+    .film-card-date { font-size: 10px; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+    .film-card-emotions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .film-card-emotion { background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 100px; color: rgba(255,255,255,0.6); font-size: 9px; }
+    .film-card-duration { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.65); padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 600; }
+    .film-card-style { position: absolute; top: 12px; left: 12px; padding: 3px 10px; border-radius: 100px; border: 1px solid; font-size: 9px; font-weight: 700; }
+
+    /* AI PANEL */
+    .ai-panel { margin: 0 16px; background: #12121c; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 20px; }
+    .ai-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .ai-orb { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #f0c060, #e8903a); display: flex; align-items: center; justify-content: center; font-size: 18px; animation: pulse 3s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(240,192,96,0.4); } 50% { box-shadow: 0 0 0 10px rgba(240,192,96,0); } }
+    .ai-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .ai-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+    .ai-step { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 10px; margin-bottom: 4px; transition: background 0.2s; }
+    .ai-step.active { background: rgba(240,192,96,0.07); border: 1px solid rgba(240,192,96,0.2); }
+    .ai-step.done { opacity: 0.5; }
+    .ai-step-icon { font-size: 14px; width: 20px; text-align: center; color: rgba(255,255,255,0.3); }
+    .ai-step.active .ai-step-icon { color: #f0c060; }
+    .ai-step.done .ai-step-icon { color: #40c4b0; }
+    .ai-step-label { flex: 1; font-size: 13px; color: #fff; }
+    .ai-step.done .ai-step-label, .ai-step:not(.active):not(.done) .ai-step-label { color: rgba(255,255,255,0.4); }
+    .ai-step-status { font-size: 10px; color: #f0c060; font-weight: 600; }
+    .spinner { width: 14px; height: 14px; border: 2px solid rgba(240,192,96,0.3); border-top-color: #f0c060; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* HEADER PAGE TITLES */
+    .page-header { padding: 10px 20px 20px; padding-top: max(10px, env(safe-area-inset-top)); }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 800; color: #fff; margin-top: 4px; }
+    .page-title em { color: #f0c060; font-style: italic; }
+    .page-sub { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+    /* CREATE PAGE */
+    .period-card { display: flex; align-items: center; gap: 14px; margin: 0 16px 10px; background: #12121c; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 16px; cursor: pointer; transition: transform 0.15s; }
+    .period-card:active { transform: scale(0.98); }
+    .period-icon { font-size: 24px; }
+    .period-text { flex: 1; }
+    .period-label { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .period-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+    .period-arrow { color: rgba(255,255,255,0.3); font-size: 18px; }
+
+    .styles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
+    .style-card { background: linear-gradient(135deg, #1a1a2a, #0d0d14); border: 2px solid transparent; border-radius: 14px; padding: 16px; min-height: 100px; cursor: pointer; transition: transform 0.15s; position: relative; }
+    .style-card:active { transform: scale(0.97); }
+    .style-card.selected { border-color: #f0c060; }
+    .style-card-icon { font-size: 26px; margin-bottom: 8px; }
+    .style-card-name { font-size: 14px; font-weight: 800; color: #fff; }
+    .style-card.selected .style-card-name { color: #f0c060; }
+    .style-check { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: #f0c060; display: none; align-items: center; justify-content: center; color: #000; font-size: 10px; font-weight: bold; }
+    .style-card.selected .style-check { display: flex; }
+
+    .btn-primary { display: block; margin: 24px 16px 0; padding: 16px; background: linear-gradient(135deg, #f0c060, #e8903a); color: #000; border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 15px; width: calc(100% - 32px); cursor: pointer; transition: transform 0.15s; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* LIBRARY */
+    .tabs-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 16px; }
+    .tabs-row::-webkit-scrollbar { display: none; }
+    .tab { padding: 8px 18px; border-radius: 100px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.4); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .tab.active { background: rgba(240,192,96,0.12); border-color: rgba(240,192,96,0.35); color: #f0c060; }
+
+    .film-list { padding: 0 16px; }
+    .film-item { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 16px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06); cursor: pointer; transition: transform 0.15s; }
+    .film-item:active { transform: scale(0.98); }
+    .film-rank { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0; }
+    .film-item-center { flex: 1; min-width: 0; }
+    .film-item-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+    .film-item-date { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
+    .film-item-emotions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .film-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex-shrink: 0; }
+    .style-pill { padding: 3px 10px; border-radius: 100px; border: 1px solid; font-size: 9px; font-weight: 700; }
+    .play-small { width: 30px; height: 30px; border-radius: 50%; background: rgba(240,192,96,0.85); display: flex; align-items: center; justify-content: center; color: #000; font-size: 10px; }
+
+    .compare-card { margin: 16px; border-radius: 20px; padding: 24px; display: flex; align-items: center; background: linear-gradient(135deg, #1a1000, #0d0800); border: 1px solid rgba(240,192,96,0.15); }
+    .compare-side { flex: 1; text-align: center; }
+    .compare-year { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .compare-desc { font-size: 11px; color: rgba(255,255,255,0.4); }
+    .compare-vs { padding: 0 16px; font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: #f0c060; }
+
+    /* WRAPPED */
+    .hero-wrapped { margin: 0 16px; border-radius: 24px; padding: 28px; background: linear-gradient(135deg, #1a1000, #0a1525, #0d1a10); border: 1px solid rgba(240,192,96,0.12); position: relative; overflow: hidden; }
+    .hero-wrapped-tag { font-size: 10px; color: #f0c060; letter-spacing: 3px; margin-bottom: 14px; text-transform: uppercase; }
+    .hero-wrapped-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: #fff; line-height: 1.1; font-style: italic; }
+    .hero-wrapped-title em { color: #f0c060; font-style: italic; }
+    .hero-wrapped-sub { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.6; margin-top: 14px; margin-bottom: 24px; }
+    .hero-wrapped-btn { padding: 14px 24px; background: linear-gradient(135deg, #f0c060, #e8903a); color: #000; border: none; border-radius: 12px; font-weight: 800; font-size: 14px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
+    .stat-card { background: #12121c; border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 18px; }
+    .stat-icon { font-size: 26px; margin-bottom: 10px; }
+    .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; background: linear-gradient(135deg, #f0c060, #e8903a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+    .top-list { padding: 0 16px; }
+    .top-card { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 16px; background: #12121c; border: 1px solid rgba(255,255,255,0.06); margin-bottom: 10px; }
+    .top-rank { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; flex-shrink: 0; }
+    .top-center { flex: 1; }
+    .top-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+    .top-date { font-size: 11px; color: rgba(255,255,255,0.4); }
+    .top-score-text { font-family: 'Bebas Neue', sans-serif; font-size: 28px; }
+    .top-score-label { font-size: 9px; color: rgba(255,255,255,0.3); text-align: center; }
+
+    .premium-card { margin: 28px 16px 0; border-radius: 24px; padding: 24px; background: linear-gradient(135deg, #1a1000, #0d0800); border: 1px solid rgba(240,192,96,0.2); }
+    .premium-top { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .premium-icon { font-size: 28px; }
+    .premium-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 800; color: #fff; }
+    .premium-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+    .premium-feature { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .premium-check { color: #f0c060; font-weight: 700; }
+    .premium-feature-text { color: rgba(255,255,255,0.65); font-size: 13px; }
+    .premium-btn { display: block; width: 100%; margin-top: 12px; padding: 15px; background: linear-gradient(135deg, #f0c060, #e8903a); color: #000; border: none; border-radius: 12px; font-weight: 800; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+
+    /* TAB BAR */
+    .tabbar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(13,13,20,0.98); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.07); display: flex; padding: 8px 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); z-index: 100; }
+    .tabbar-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; color: rgba(255,255,255,0.35); cursor: pointer; transition: color 0.2s; }
+    .tabbar-item.active { color: #f0c060; }
+    .tabbar-icon { font-size: 22px; }
+    .tabbar-label { font-size: 10px; font-weight: 600; letter-spacing: 0.5px; }
+
+    /* MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(15px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-bg.show { display: flex; animation: fadeIn 0.25s ease; }
+    .modal { width: 100%; max-width: 500px; border-radius: 24px; overflow: hidden; background: #12121c; border: 1px solid rgba(255,255,255,0.07); animation: scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes scaleIn { from { transform: scale(0.9); } to { transform: scale(1); } }
+    .modal-screen { height: 260px; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 20px; position: relative; }
+    .modal-screen::before, .modal-screen::after { content: ''; position: absolute; left: 0; right: 0; height: 30px; background: #000; }
+    .modal-screen::before { top: 0; } .modal-screen::after { bottom: 0; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; font-style: italic; color: #fff; text-align: center; margin-bottom: 6px; text-shadow: 0 2px 20px rgba(0,0,0,0.8); position: relative; z-index: 1; }
+    .modal-sub { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; position: relative; z-index: 1; }
+    .modal-play-btn { width: 60px; height: 60px; border-radius: 50%; background: rgba(240,192,96,0.9); display: flex; align-items: center; justify-content: center; color: #000; font-size: 22px; cursor: pointer; position: relative; z-index: 1; }
+    .modal-info { padding: 20px; }
+    .modal-info-header { display: flex; align-items: flex-start; margin-bottom: 12px; gap: 12px; }
+    .modal-info-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 800; color: #fff; flex: 1; }
+    .modal-info-meta { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 3px; }
+    .close-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.08); border: none; color: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .modal-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; margin-bottom: 16px; }
+    .modal-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .modal-tag { padding: 5px 12px; border-radius: 100px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); font-size: 11px; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal-primary { flex: 1; background: linear-gradient(135deg, #f0c060, #e8903a); color: #000; border: none; padding: 13px; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+    .btn-modal-ghost { flex: 1; background: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 13px; border-radius: 10px; font-size: 14px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+
+    .install-prompt { position: fixed; bottom: 90px; left: 16px; right: 16px; background: linear-gradient(135deg, #f0c060, #e8903a); color: #000; padding: 14px 16px; border-radius: 12px; display: none; align-items: center; gap: 12px; box-shadow: 0 8px 30px rgba(240,192,96,0.4); z-index: 200; }
+    .install-prompt.show { display: flex; }
+    .install-prompt-text { flex: 1; font-size: 13px; font-weight: 600; }
+    .install-prompt-btn { background: #000; color: #f0c060; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .install-prompt-close { background: none; border: none; color: #000; font-size: 18px; cursor: pointer; padding: 4px; }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="header">
+      <div>
+        <div class="logo">LIFE<span>FRAME</span></div>
+        <div class="header-sub">Ta vie en films</div>
+      </div>
+      <div class="notif-btn">🔔</div>
+    </div>
+
+    <div class="hero-card" onclick="openModal(0)">
+      <div class="duration-badge">4:32</div>
+      <div class="style-badge" style="background: rgba(232,144,58,0.2); border-color: rgba(232,144,58,0.5); color: #e8903a;">Festival</div>
+      <div class="featured-badge">⭐ Film de la semaine</div>
+      <div class="hero-title">Tomorrowland 2026</div>
+      <div class="hero-subtitle">Weekend 1 — Belgique</div>
+      <div class="hero-desc">3 jours hors du temps. Des sons, des lumières, des souvenirs gravés pour toujours.</div>
+      <div class="hero-bottom">
+        <div class="emotion-row">
+          <span class="emotion-tag">Euphorie</span>
+          <span class="emotion-tag">Amitié</span>
+          <span class="emotion-tag">Feux d'artifice</span>
+        </div>
+        <div class="play-btn">▶</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-tag">✦ Récents</div>
+      <div class="section-title">Tes derniers <em>souvenirs</em></div>
+    </div>
+
+    <div class="films-scroll" id="filmsScroll"></div>
+
+    <div class="section">
+      <div class="section-tag">✦ En cours</div>
+      <div class="section-title">L'IA crée ton <em>film</em></div>
+    </div>
+
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-orb">🎬</div>
+        <div>
+          <div class="ai-title">Tomorrowland 2026</div>
+          <div class="ai-sub">847 photos · 34 vidéos · GPS · Spotify</div>
+        </div>
+      </div>
+      <div class="ai-step done"><span class="ai-step-icon">✓</span><span class="ai-step-label">Analyse des photos et vidéos</span></div>
+      <div class="ai-step done"><span class="ai-step-icon">✓</span><span class="ai-step-label">Détection des émotions</span></div>
+      <div class="ai-step active"><span class="ai-step-icon"><div class="spinner"></div></span><span class="ai-step-label">Synchronisation Spotify...</span><span class="ai-step-status">En cours</span></div>
+      <div class="ai-step"><span class="ai-step-icon">○</span><span class="ai-step-label">Montage et transitions</span></div>
+      <div class="ai-step"><span class="ai-step-icon">○</span><span class="ai-step-label">Rendu 4K final</span></div>
+    </div>
+  </div>
+
+  <!-- CREATE PAGE -->
+  <div class="page" id="page-create">
+    <div class="page-header">
+      <div class="logo">LIFE<span>FRAME</span></div>
+      <div class="page-title">Créer un film</div>
+    </div>
+
+    <div class="section" style="padding-top: 8px;">
+      <div class="section-tag">✦ Période</div>
+      <div class="section-title">Quelle <em>période</em> ?</div>
+    </div>
+
+    <div class="period-card"><div class="period-icon">📅</div><div class="period-text"><div class="period-label">Cette semaine</div><div class="period-sub">12–18 Mai 2026 · 234 photos</div></div><div class="period-arrow">›</div></div>
+    <div class="period-card"><div class="period-icon">🎪</div><div class="period-text"><div class="period-label">Tomorrowland 2026</div><div class="period-sub">Détecté · 847 photos</div></div><div class="period-arrow">›</div></div>
+    <div class="period-card"><div class="period-icon">☀️</div><div class="period-text"><div class="period-label">Ce mois-ci</div><div class="period-sub">Mai 2026 · 1 204 photos</div></div><div class="period-arrow">›</div></div>
+
+    <div class="section">
+      <div class="section-tag">✦ Style</div>
+      <div class="section-title">Choisis ton <em>style</em></div>
+    </div>
+
+    <div class="styles-grid" id="stylesGrid"></div>
+
+    <button class="btn-primary" onclick="alert('🎬 Création lancée !')">Créer mon film →</button>
+  </div>
+
+  <!-- LIBRARY PAGE -->
+  <div class="page" id="page-library">
+    <div class="page-header">
+      <div class="logo">LIFE<span>FRAME</span></div>
+      <div class="page-title">Mes <em>films</em></div>
+      <div class="page-sub">5 souvenirs créés</div>
+    </div>
+
+    <div class="tabs-row">
+      <div class="tab active">Tous</div>
+      <div class="tab">2026</div>
+      <div class="tab">2025</div>
+      <div class="tab">Favoris</div>
+    </div>
+
+    <div class="film-list" id="filmList"></div>
+
+    <div class="section">
+      <div class="section-tag">✦ Nouveau</div>
+      <div class="section-title">Compare <em>avant / après</em></div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-side"><div class="compare-year">Été 2025</div><div class="compare-desc">3 films · 1 204 photos</div></div>
+      <div class="compare-vs">VS</div>
+      <div class="compare-side"><div class="compare-year">Été 2026</div><div class="compare-desc">5 films · 2 847 photos</div></div>
+    </div>
+  </div>
+
+  <!-- WRAPPED PAGE -->
+  <div class="page" id="page-wrapped">
+    <div class="page-header">
+      <div class="logo">LIFE<span>FRAME</span></div>
+      <div class="page-title">Ton <em>2026</em></div>
+      <div class="page-sub">Jusqu'au 25 Mai 2026</div>
+    </div>
+
+    <div class="hero-wrapped">
+      <div class="hero-wrapped-tag">✦ Lifeframe Wrapped</div>
+      <div class="hero-wrapped-title">Une vie<br><em>extraordinaire</em></div>
+      <div class="hero-wrapped-sub">En 5 mois, tu as vécu 14 films, parcouru 12 400 km et créé des souvenirs pour toute une vie.</div>
+      <button class="hero-wrapped-btn">▶ Voir mon film annuel</button>
+    </div>
+
+    <div class="section">
+      <div class="section-tag">✦ Tes chiffres</div>
+      <div class="section-title">En <em>quelques stats</em></div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="section">
+      <div class="section-tag">✦ Top 3</div>
+      <div class="section-title">Tes meilleurs <em>souvenirs</em></div>
+    </div>
+
+    <div class="top-list" id="topList"></div>
+
+    <div class="premium-card">
+      <div class="premium-top">
+        <div class="premium-icon">✨</div>
+        <div>
+          <div class="premium-title">Passer à Premium</div>
+          <div class="premium-sub">Films illimités · 4K · Voix IA</div>
+        </div>
+      </div>
+      <div class="premium-feature"><span class="premium-check">✓</span><span class="premium-feature-text">Films illimités</span></div>
+      <div class="premium-feature"><span class="premium-check">✓</span><span class="premium-feature-text">Qualité 4K cinéma</span></div>
+      <div class="premium-feature"><span class="premium-check">✓</span><span class="premium-feature-text">Voix IA émotionnelle</span></div>
+      <div class="premium-feature"><span class="premium-check">✓</span><span class="premium-feature-text">Partage Instagram / TikTok</span></div>
+      <button class="premium-btn">Essai gratuit 14 jours — 9,99€/mois</button>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <div class="tabbar-item active" onclick="switchPage('home')"><div class="tabbar-icon">🏠</div><div class="tabbar-label">Accueil</div></div>
+    <div class="tabbar-item" onclick="switchPage('create')"><div class="tabbar-icon">✨</div><div class="tabbar-label">Créer</div></div>
+    <div class="tabbar-item" onclick="switchPage('library')"><div class="tabbar-icon">🎬</div><div class="tabbar-label">Films</div></div>
+    <div class="tabbar-item" onclick="switchPage('wrapped')"><div class="tabbar-icon">📊</div><div class="tabbar-label">Wrapped</div></div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-bg" id="modal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-screen" id="modalScreen">
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-sub" id="modalSub"></div>
+        <div class="modal-play-btn">▶</div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-info-header">
+          <div>
+            <div class="modal-info-title" id="modalInfoTitle"></div>
+            <div class="modal-info-meta" id="modalInfoMeta"></div>
+          </div>
+          <button class="close-btn" onclick="closeModalDirect()">✕</button>
+        </div>
+        <div class="modal-desc" id="modalDesc"></div>
+        <div class="modal-tags" id="modalTags"></div>
+        <div class="modal-actions">
+          <button class="btn-modal-primary">▶ Regarder</button>
+          <button class="btn-modal-ghost">⤓ Partager</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL PROMPT -->
+  <div class="install-prompt" id="installPrompt">
+    <span style="font-size: 22px;">📱</span>
+    <div class="install-prompt-text">Installer Lifeframe sur ton téléphone</div>
+    <button class="install-prompt-btn" onclick="installPWA()">Installer</button>
+    <button class="install-prompt-close" onclick="document.getElementById('installPrompt').classList.remove('show')">✕</button>
+  </div>
+
+  <script>
+    const FILMS = [
+      { title: "Tomorrowland 2026", subtitle: "Weekend 1 — Belgique", date: "Juillet 2026 · 3 jours", duration: "4:32", style: "Festival", styleColor: "#e8903a", emotions: ["Euphorie","Amitié","Feux d'artifice"], desc: "3 jours hors du temps. Des sons, des lumières, des souvenirs gravés pour toujours.", bg: "linear-gradient(135deg, #2a1500, #4a2800, #1a0a00)", score: 98 },
+      { title: "Été Côte d'Azur", subtitle: "Antibes, Nice, Monaco", date: "Août 2026 · 8 jours", duration: "6:14", style: "Cinéma", styleColor: "#40c4b0", emotions: ["Soleil","Mer","Romance"], desc: "Le bleu de la Méditerranée. L'or du soleil.", bg: "linear-gradient(135deg, #002a28, #004a40, #001a18)", score: 95 },
+      { title: "Naissance de Luna", subtitle: "Le jour le plus fort", date: "Mai 2026 · 1 jour", duration: "3:47", style: "Émotion", styleColor: "#e05070", emotions: ["Amour","Larmes","Famille"], desc: "Le moment où tout a changé. Pour toujours.", bg: "linear-gradient(135deg, #2a0010, #4a0020, #180008)", score: 100 },
+      { title: "Roadtrip Islande", subtitle: "Aurores Boréales", date: "Décembre 2025 · 10 jours", duration: "8:20", style: "Aventure", styleColor: "#7060d0", emotions: ["Silence","Aurores","Froid"], desc: "La terre de glace et de feu.", bg: "linear-gradient(135deg, #08081a, #10103a, #050510)", score: 97 },
+      { title: "Anniversaire Sarah", subtitle: "Surprise totale", date: "Avril 2026", duration: "3:12", style: "Émotion", styleColor: "#e05070", emotions: ["Surprise","Joie","Amis"], desc: "Une soirée qu'elle n'oubliera jamais.", bg: "linear-gradient(135deg, #1a0818, #2a1028, #100810)", score: 91 },
+    ];
+
+    const STYLES = [
+      { name: "Cinéma", icon: "🎭" }, { name: "Festival", icon: "🎪" },
+      { name: "Love Story", icon: "💕" }, { name: "Aventure", icon: "🌍" },
+      { name: "Vintage", icon: "📽️" }, { name: "VHS Rétro", icon: "📼" },
+      { name: "Épique", icon: "⚡" }, { name: "Humour", icon: "😂" },
+    ];
+
+    const STATS = [
+      { icon: "🎬", value: "14", label: "Films créés" },
+      { icon: "📸", value: "8247", label: "Photos analysées" },
+      { icon: "🌍", value: "12400km", label: "Parcourus" },
+      { icon: "🎵", value: "Summers", label: "Chanson 2026" },
+      { icon: "☀️", value: "Antibes", label: "Lieu préféré" },
+      { icon: "👥", value: "Sophie", label: "Personne la + vue" },
+      { icon: "😂", value: "347", label: "Moments de rire" },
+      { icon: "🌅", value: "23", label: "Couchers de soleil" },
+    ];
+
+    // RENDER FILMS HORIZONTAL
+    const filmsScroll = document.getElementById('filmsScroll');
+    FILMS.slice(1, 4).forEach((f, i) => {
+      const card = document.createElement('div');
+      card.className = 'film-card';
+      card.style.background = f.bg;
+      card.onclick = () => openModal(i + 1);
+      card.innerHTML = `
+        <div class="film-card-duration">${f.duration}</div>
+        <div class="film-card-style" style="background: ${f.styleColor}30; border-color: ${f.styleColor}80; color: ${f.styleColor};">${f.style}</div>
+        <div class="film-card-bottom">
+          <div class="film-card-title">${f.title}</div>
+          <div class="film-card-date">${f.date}</div>
+          <div class="film-card-emotions">
+            ${f.emotions.slice(0,2).map(e => `<span class="film-card-emotion">${e}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      filmsScroll.appendChild(card);
+    });
+
+    // RENDER STYLES
+    const stylesGrid = document.getElementById('stylesGrid');
+    let selectedStyle = 0;
+    STYLES.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'style-card' + (i === 0 ? ' selected' : '');
+      card.innerHTML = `
+        <div class="style-check">✓</div>
+        <div class="style-card-icon">${s.icon}</div>
+        <div class="style-card-name">${s.name}</div>
+      `;
+      card.onclick = () => {
+        document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedStyle = i;
+      };
+      stylesGrid.appendChild(card);
+    });
+
+    // RENDER FILM LIST
+    const filmList = document.getElementById('filmList');
+    FILMS.forEach((f, i) => {
+      const item = document.createElement('div');
+      item.className = 'film-item';
+      item.style.background = f.bg;
+      item.onclick = () => openModal(i);
+      item.innerHTML = `
+        <div class="film-rank" style="border-color: ${f.styleColor}; color: ${f.styleColor};">${f.score}</div>
+        <div class="film-item-center">
+          <div class="film-item-title">${f.title}</div>
+          <div class="film-item-date">${f.date} · ${f.duration}</div>
+          <div class="film-item-emotions">
+            ${f.emotions.slice(0,2).map(e => `<span class="film-card-emotion">${e}</span>`).join('')}
+          </div>
+        </div>
+        <div class="film-item-right">
+          <div class="style-pill" style="background: ${f.styleColor}20; border-color: ${f.styleColor}60; color: ${f.styleColor};">${f.style}</div>
+          <div class="play-small">▶</div>
+        </div>
+      `;
+      filmList.appendChild(item);
+    });
+
+    // RENDER STATS
+    const statsGrid = document.getElementById('statsGrid');
+    STATS.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      card.innerHTML = `<div class="stat-icon">${s.icon}</div><div class="stat-value">${s.value}</div><div class="stat-label">${s.label}</div>`;
+      statsGrid.appendChild(card);
+    });
+
+    // RENDER TOP 3
+    const topList = document.getElementById('topList');
+    const TOP = [
+      { rank: 1, title: "Naissance de Luna", date: "Mai 2026", score: 100, color: "#e05070" },
+      { rank: 2, title: "Tomorrowland 2026", date: "Juillet 2026", score: 98, color: "#e8903a" },
+      { rank: 3, title: "Roadtrip Islande", date: "Décembre 2025", score: 97, color: "#7060d0" },
+    ];
+    TOP.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'top-card';
+      card.innerHTML = `
+        <div class="top-rank" style="border-color: ${m.color}80; background: ${m.color}15; color: ${m.color};">#${m.rank}</div>
+        <div class="top-center"><div class="top-title">${m.title}</div><div class="top-date">${m.date}</div></div>
+        <div><div class="top-score-text" style="color: ${m.color};">${m.score}</div><div class="top-score-label">SCORE</div></div>
+      `;
+      topList.appendChild(card);
+    });
+
+    // PAGE SWITCHING
+    function switchPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      document.querySelectorAll('.tabbar-item').forEach(t => t.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // MODAL
+    function openModal(i) {
+      const f = FILMS[i];
+      document.getElementById('modalScreen').style.background = f.bg;
+      document.getElementById('modalTitle').textContent = f.title;
+      document.getElementById('modalSub').textContent = f.subtitle;
+      document.getElementById('modalInfoTitle').textContent = f.title;
+      document.getElementById('modalInfoMeta').textContent = `${f.date} · ${f.duration} · Score ${f.score}/100`;
+      document.getElementById('modalDesc').textContent = f.desc;
+      const tags = document.getElementById('modalTags');
+      tags.innerHTML = f.emotions.map(e => `<span class="modal-tag">${e}</span>`).join('') + `<span class="modal-tag" style="border-color: ${f.styleColor}80; color: ${f.styleColor};">${f.style}</span>`;
+      document.getElementById('modal').classList.add('show');
+    }
+    function closeModal(e) { if (e.target.id === 'modal') document.getElementById('modal').classList.remove('show'); }
+    function closeModalDirect() { document.getElementById('modal').classList.remove('show'); }
+
+    // TAB ACTIVE
+    document.querySelectorAll('.tab').forEach(t => t.onclick = function() {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    });
+
+    // PWA INSTALL
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      setTimeout(() => document.getElementById('installPrompt').classList.add('show'), 3000);
+    });
+    function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+          document.getElementById('installPrompt').classList.remove('show');
+        });
+      }
+    }
+
+    // SERVICE WORKER
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
